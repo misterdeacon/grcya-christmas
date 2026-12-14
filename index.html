@@ -535,6 +535,33 @@ function sampleQuiz(){
     q("mcq","Final question (double points): how many continents are there?",["5","6","7","8"],[2],"",15,"double")
   ];
 }
+function testQuiz(){
+  function q(type,text,opts,correct,time){ var o=newQ(type); o.text=text; o.options=opts; o.correct=correct; o.time=time||20; return o; }
+  return [
+    q("mcq","请问 12 分钟总共等于几秒？",["600","840","720","960"],[2],60),
+    q("mcq","皮肤占据人的体重的多少%？",["8","28","16","41"],[2],20),
+    q("mcq","根据《创世记》，上帝在伊甸园里创造的第一对男女叫什么名字？",["约瑟&玛丽亚","亚伯拉罕&撒拉","摩西&米利暗","亚当&夏娃"],[3],30),
+    q("mcq","哪一个国家有两个时区？",["印尼","中国","越南","印度"],[2],30),
+    q("multi","以下的品牌中，哪一项属于马来西亚本土品牌？",["Nabati","Maggi","Hup Seng乒乓较较饼","Mamee"],[2,3],20),
+    q("mcq","和AI 聊天时候，哪个语言对AI来说的成本最高？",["华语","阿拉伯语","俄语","印度语"],[3],20),
+    q("mcq","哪一个peribahasa形容“白费力气”",["Melepaskan batuk di tangga","Mencurahkan air ke daun keladi","mendapat durian runtuh","harimau menyembunyikan kukunya"],[1],30),
+    q("multi","人亲吻时，大部分人的头倾向哪一边？",["左边","右边","左边","右边"],[1,3],20),
+    q("mcq","根据推算，耶稣大有可能是在几岁的时候去世的？",["26","23","36","33"],[3],20),
+    q("multi","以下哪个mrt / lrt 和 Chan Sow Lin相隔一站？",["Tun Razak Exchange TRX","Maluri","Hang Tuah","Pudu"],[0,3],20),
+    q("mcq","请问这是什么？",["Cassette","Diskette","PDA","Fax"],[0],20),
+    q("mcq","请问这是什么花？",["鱼尾草","粉蝶花","郁金香","豌豆花"],[2],20),
+    q("multi","这一题随便选都对",["67","六七","six seven","enam tujuh"],[0,1,2,3],20),
+    q("multi","以下哪一个是Auto gear 自动档上会出现的档？",["D","R","E","K"],[0,1],30),
+    q("multi","这一题随便选都对",["67","六七","six seven","enam tujuh"],[0,1,2,3],20),
+    q("multi","以下哪一本书出自圣经新约？",["约伯记","提多书","犹大书","以赛亚书"],[1,2],30),
+    q("mcq","这是马来西亚哪一个州的州旗？",["马六甲","柔佛","彭亨","玻璃市"],[0],20),
+    q("mcq","“叫新加坡人来马来西亚做外劳” 的金句出自我国部长倪可敏。请问他是哪一个部门的部长？",["旅游、艺术及文化部","投资、贸易及工业部","国家团结部","地方政府发展部"],[3],45),
+    q("mcq","马来西亚目前的法定退休年龄是几岁？",["58","65","60","68"],[2],20),
+    q("mcq","以下哪一个出自于圣经里的十诫？",["当背起自己的十字架","不可试探神","当守安息日","不可含怒到日落"],[2],45),
+    q("multi","根据2025年个人报税税务减免，以下哪一项是可以扣税的运动类型项目？",["Gym会员费","场地租借费（羽球场、匹克球场等）","运动球拍购买（羽球、网球等）","运动手表购买"],[0,1,2],45),
+    q("mcq","2026是马来西亚旅游年的官方吉祥物是？",["Phei Yong & Siti Nurhaliza","Wira & Manja","Cuping & Jucy","Nick & Judy"],[1],45)
+  ];
+}
 function viewEdit(){
   var q=draft[sel];
   var list=h("div",{class:"list"});
@@ -553,7 +580,14 @@ function viewEdit(){
       h("button",{class:"btn sm",onclick:function(){addQ("tf")}},"+ True / False"),
       h("button",{class:"btn sm",onclick:function(){addQ("text")}},"+ Type answer")),
     draft.length?list:h("div",{class:"muted",style:"margin-top:12px"},"No questions yet. Add one above, or start from a sample."),
-    !draft.length?h("div",{style:"margin-top:10px"},h("button",{class:"btn sm",onclick:function(){draft=xmasQuiz();sel=0;dTitle=XMAS_TITLE;markDirty();redraw();}},"Load Christmas quiz (10 Qs)"),h("button",{class:"btn sm",style:"margin-left:6px",onclick:function(){draft=sampleQuiz();sel=0;if(!dTitle)dTitle="General knowledge";markDirty();redraw();}},"Load a sample quiz")):null);
+    !draft.length?h("div",{style:"margin-top:10px"},h("button",{class:"btn sm",onclick:function(){draft=xmasQuiz();sel=0;dTitle=XMAS_TITLE;markDirty();redraw();}},"Load Christmas quiz (10 Qs)"),h("button",{class:"btn sm",style:"margin-left:6px",onclick:function(){draft=sampleQuiz();sel=0;if(!dTitle)dTitle="General knowledge";markDirty();redraw();}},"Load a sample quiz")):null,
+    h("div",{style:"margin-top:10px"},h("button",{class:"btn sm",onclick:function(){
+      draft=draft.concat(testQuiz());
+      sel=draft.length-1;
+      if(!dTitle) dTitle="GRCYA Labour day";
+      markDirty();
+      redraw();
+    }},"Load test quiz (22 Qs)")));
 
   var right=q?editorPanel(q):h("div",{class:"card center muted"},"Select or add a question to edit it.");
 
