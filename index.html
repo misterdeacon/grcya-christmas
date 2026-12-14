@@ -314,7 +314,7 @@ function computeRows(qi){
     var d=byId[p.id], total=0,last=0,ok=false,answered=false;
     for(var i=0;i<=qi;i++){
       var ans=(d&&d.session===game.session&&d.a)?d.a[i]:null;
-      var r=scoreFor(quiz()[i],keyOf(i),ans); total+=r.pts;
+      var r=scoreFor(playQuestions()[i],playKeys()[i],ans); total+=r.pts;
       if(i===qi){last=r.pts; ok=r.ok; answered=!!ans;}
     }
     return {id:p.id,name:p.name,total:total,last:last,ok:ok,answered:answered};
@@ -323,9 +323,15 @@ function computeRows(qi){
   return rows;
 }
 function quiz(){ return (quizDoc&&quizDoc.questions)||[]; }
-function keyOf(i){ return ((keysDoc&&keysDoc.list)||[])[i]; }
+function playQuestions(){ return quiz().filter(function(q){return q.active!==false;}); }
+function playKeys(){
+  var L=(keysDoc&&keysDoc.list)||[];
+  var out=[];
+  quiz().forEach(function(q,i){ if(q.active!==false) out.push(L[i]); });
+  return out;
+}
 function distFor(qi){
-  var q=quiz()[qi], key=keyOf(qi), byId={};
+  var q=playQuestions()[qi], key=playKeys()[qi], byId={};
   answersAll.forEach(function(d){byId[d.id]=d.data});
   var dist=Array(q.type==="text"?2:q.options.length).fill(0), none=0;
   activePlayers().forEach(function(p){
@@ -731,17 +737,17 @@ async function act(fn){
 function clean(o){ var r={}; Object.keys(o).forEach(function(k){ r[k]=o[k]===undefined?null:o[k]; }); return r; }
 async function push(patch){ await db.doc("game/state").set(clean(Object.assign({},game||{},patch))); }
 async function startLobby(){
-  if(dirty||!quiz().length){ var ok=await save(); if(!ok) return; }
-  if(!quiz().length){ toast("Add at least one question first."); return; }
+  if(dirty||!playQuestions().length){ var ok=await save(); if(!ok) return; }
+  if(!playQuestions().length){ toast("Add at least one visible question first."); return; }
   var session=uid();
   await db.doc("game/board").set({session:session,qi:-1,rows:[]});
-  await push({phase:"lobby",session:session,qi:-1,total:quiz().length,title:quizDoc.title,startedAt:0,limit:0,cut:0,q:null,reveal:null});
+  await push({phase:"lobby",session:session,qi:-1,total:playQuestions().length,title:quizDoc.title,startedAt:0,limit:0,cut:0,q:null,reveal:null});
 }
 function pubQ(q){ return {type:q.type,text:q.text,image:imgSrc(q.image),chapter:q.chapter||"",options:q.options,time:q.time,points:q.points}; }
 async function nextQ(){
   var i=(game.qi||0)+1; if(game.phase==="lobby") i=0;
-  if(i>=quiz().length) return toPodium();
-  var q=quiz()[i];
+  if(i>=playQuestions().length) return toPodium();
+  var q=playQuestions()[i];
   await push({phase:"question",qi:i,startedAt:Date.now(),limit:q.time,cut:0,q:pubQ(q),reveal:null});
 }
 async function speedUp(mode){
@@ -754,7 +760,7 @@ async function speedUp(mode){
 }
 async function revealNow(){
   if(!game||game.phase!=="question") return;
-  var qi=game.qi, key=keyOf(qi), q=quiz()[qi];
+  var qi=game.qi, key=playKeys()[qi], q=playQuestions()[qi];
   var rows=computeRows(qi), d=distFor(qi);
   await db.doc("game/board").set({session:game.session,qi:qi,rows:rows});
   await push({phase:"reveal",reveal:{correct:key.correct||[],accepted:key.accepted||[],ref:key.ref||"",dist:d.dist,none:d.none,stamp:Date.now()}});
@@ -837,7 +843,7 @@ function miniBoard(rows,meId,n){
   }));
 }
 function hostReveal(){
-  var q=quiz()[game.qi]||game.q||{type:"mcq",options:[],text:""}, rv=game.reveal||{dist:[],none:0,correct:[]};
+  var q=playQuestions()[game.qi]||game.q||{type:"mcq",options:[],text:""}, rv=game.reveal||{dist:[],none:0,correct:[]};
   var last=game.qi+1>=game.total;
   var rows=(board&&board.session===game.session)?board.rows:[];
   return h("div",{class:"wrap"},topbar(),
@@ -860,10 +866,10 @@ function answerLabel(q,ans){
 function resultFor(i,id){
   var d=answersAll.find(function(x){return x.id===id});
   var ans=(d&&d.data.session===game.session&&d.data.a)?d.data.a[i]:null;
-  var q=quiz()[i], r=scoreFor(q,keyOf(i),ans);
+  var q=playQuestions()[i], r=scoreFor(q,playKeys()[i],ans);
   return {ans:ans,label:answerLabel(q,ans),ok:r.ok,pts:r.pts,t:(ans&&typeof ans.t==="number")?Math.round(ans.t/100)/10:null};
 }
-function lastQi(){ return game.phase==="podium"?quiz().length-1:game.qi; }
+function lastQi(){ return game.phase==="podium"?playQuestions().length-1:game.qi; }
 function csvCell(v){
   v=String(v==null?"":v);
   if(/^[=+\-@\t\r]/.test(v)) v="'"+v;
@@ -874,7 +880,7 @@ async function downloadCsv(){
   var lines=[["Player","Rank","Total points","Question #","Question","Type","Answer given","Correct answer","Result","Time (s)","Points"]];
   rows.forEach(function(r,ri){
     for(var i=0;i<n;i++){
-      var q=quiz()[i], key=keyOf(i), res=resultFor(i,r.id);
+      var q=playQuestions()[i], key=playKeys()[i], res=resultFor(i,r.id);
       var correct=q.type==="text"?(key.accepted||[]).join(" | "):(key.correct||[]).map(function(j){return q.options[j]}).join("; ");
       lines.push([r.name,ri+1,r.total,i+1,q.text,TYPE_LABEL[q.type],res.label,correct,res.ans?(res.ok?"Correct":"Incorrect"):"No answer",res.t==null?"":res.t,res.pts]);
     }
@@ -887,7 +893,7 @@ async function downloadCsv(){
 }
 function csvBtn(){ return h("button",{class:"btn sm",onclick:downloadCsv},"Download CSV"); }
 function answersTable(qi){
-  var q=quiz()[qi]; if(!q) return null;
+  var q=playQuestions()[qi]; if(!q) return null;
   var ps=activePlayers().slice().sort(function(a,b){return a.name.localeCompare(b.name)});
   var body=ps.map(function(p){
     var r=resultFor(qi,p.id);
