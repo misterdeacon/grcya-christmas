@@ -1,0 +1,27 @@
+index.html
+  s_f8ae1b66ad360b::t_0d0c34f4291c00 883
+  s_f8ae1b66ad360b::t_2df8847645651e 763
+  s_f8ae1b66ad360b::t_0beabc259d04ed 896
+  s_f8ae1b66ad360b::t_846d0ad80a0c93 740-741,744,749-750
+  s_f8ae1b66ad360b::t_ecc4b892207bca 872
+  s_f8ae1b66ad360b::t_66cd1ceb4306eb 869
+  s_f8ae1b66ad360b::t_b375a16496f737 317
+  s_f8ae1b66ad360b::t_4b6205edfc7b44 326-332,334
+  s_f8ae1b66ad360b::t_620175e9368d5d 846
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "27eb6ca0d1a4edb90ad7707fd8ba482e3fea30c8",
+  "prompts": {},
+  "sessions": {
+    "s_f8ae1b66ad360b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c11ad15f-767c-47e3-bdf5-59fabb277e93",
+        "model": "anthropic/claude-sonnet-5"
+      },
+      "human_author": "tiekken.ooi <tiekken.ooi@shopee.com>"
+    }
+  }
+}
