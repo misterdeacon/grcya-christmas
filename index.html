@@ -274,6 +274,23 @@ function add(el, kid){
 function uid(){ return Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
 function toast(m){ var t=h("div",{class:"toast",role:"status"},m); document.body.append(t); setTimeout(function(){t.remove()},3300); }
 function fmt(n){ return Number(n||0).toLocaleString("en-US"); }
+var gongCtx=null, gongKey="";
+function playGong(){
+  try{
+    if(!gongCtx) gongCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(gongCtx.state==="suspended") gongCtx.resume();
+    var ctx=gongCtx, t0=ctx.currentTime;
+    var master=ctx.createGain(); master.gain.setValueAtTime(.001,t0); master.gain.exponentialRampToValueAtTime(.5,t0+.02); master.gain.exponentialRampToValueAtTime(.001,t0+1.8);
+    master.connect(ctx.destination);
+    [196,233,311,466,699].forEach(function(freq,i){
+      var o=ctx.createOscillator(), g=ctx.createGain();
+      o.type="sine"; o.frequency.setValueAtTime(freq,t0);
+      g.gain.setValueAtTime(1/(i+1),t0);
+      o.connect(g); g.connect(master);
+      o.start(t0); o.stop(t0+1.8);
+    });
+  }catch(e){ console.error(e); }
+}
 function imgSrc(id){
   if(!id) return "";
   if(/^data:image\//.test(id)) return id;
@@ -1099,9 +1116,11 @@ function setTimerUI(remMs,limitMs){
 function tick(){
   if(!game||game.phase!=="question"||!ready()) return;
   var now=Date.now(), limit=game.limit*1000, rem;
+  var qkey=game.session+":"+game.qi;
   if(me.editor){
     var el=now-game.startedAt; rem=limit-(game.cut||0)-el;
     setTimerUI(rem,limit);
+    if(rem<=0 && gongKey!==qkey){ gongKey=qkey; playGong(); }
     var act_=activePlayers(), ids={}; act_.forEach(function(p){ids[p.id]=1});
     var n=0; answersAll.forEach(function(d){ if(ids[d.id]&&d.data.session===game.session&&d.data.a&&d.data.a[game.qi]) n++; });
     var c=document.getElementById("ansCount"); if(c) c.textContent=n+" / "+act_.length+" answered";
@@ -1111,6 +1130,7 @@ function tick(){
   } else {
     rem=limit-(game.cut||0)-(now-qSeen.at);
     setTimerUI(rem,limit);
+    if(rem<=0 && gongKey!==qkey){ gongKey=qkey; playGong(); }
     if(rem<=0 && !qSeen.expired){ qSeen.expired=true; render(); }
   }
 }
