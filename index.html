@@ -1041,7 +1041,7 @@ function viewWaiting(ph){
 function playQuestion(){
   var q=game.q, ans=myAnswerFor(game.qi);
   var head=questionHead(null);
-  var kids=[topbar(),head,q.chapter?h("div",{class:"chap"},q.chapter):null,imgEl(q.image),h("div",{class:"qtext"},q.text)];
+  var kids=[topbar(),head,q.chapter?h("div",{class:"chap"},q.chapter):null,imgEl(q.image)];
   if(ans){
     var chosen=q.type==="text"?("“"+(ans.s||"")+"”"):(ans.c||[]).map(function(i){return q.options[i]}).join(", ");
     kids.push(h("div",{class:"card hero"},h("h2",null,"✅ Answer locked in"),h("p",{class:"muted"},"You chose: "+chosen),h("p",{class:"muted"},"Waiting for the others…")));
@@ -1081,7 +1081,7 @@ function playReveal(){
   if(!row) res=h("div",{class:"result none"},h("h2",null,"Calculating…"));
   else if(!ans) res=h("div",{class:"result none"},h("h2",null,"⏱ No answer"),h("div",null,"Total "+fmt(row.total)+" pts"));
   else if(row.ok) res=h("div",{class:"result ok"},h("h2",null,"✅ Correct!"),h("div",null,row.last>0?"+"+fmt(row.last)+" points":"No points on this question"));
-  else res=h("div",{class:"result no"},h("h2",null,"❌ Not quite"),h("div",null,"Better luck next time"));
+  else res=h("div",{class:"result no"},h("h2",null,"❌ 答错了"),h("div",null,"Better luck next time"));
   return h("div",{class:"wrap"},topbar(),res,
     row?h("div",{class:"center",style:"margin-bottom:14px"},h("span",{class:"pill"},"Rank #"+rank+" of "+rows.length+" · "+fmt(row.total)+" pts")):null,
     q.chapter?h("div",{class:"chap"},q.chapter):null,
