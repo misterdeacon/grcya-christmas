@@ -710,6 +710,17 @@ async function uploadImage(q,file,done){
   }catch(e){ console.error(e); toast("Image failed: "+((e&&e.message)||"unknown error")); }
 }
 function compressImage(file){
+  if(file.type==="image/gif"){
+    return new Promise(function(resolve,reject){
+      var r=new FileReader();
+      r.onload=function(){
+        if(r.result.length>700000) return reject(new Error("gif is too large (keep it under ~500KB)"));
+        resolve(r.result);
+      };
+      r.onerror=function(){ reject(new Error("couldn’t read that gif")); };
+      r.readAsDataURL(file);
+    });
+  }
   return new Promise(function(resolve,reject){
     var url=URL.createObjectURL(file), img=new Image();
     img.onload=function(){
