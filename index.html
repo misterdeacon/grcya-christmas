@@ -29,6 +29,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--sky1),var(--sky2));background-attachment:fixed;color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh}
 .wrap{max-width:1040px;margin:0 auto;padding:14px 14px 40px}
+.playwrap{display:flex;flex-direction:column;height:100dvh;max-height:100dvh;overflow:hidden;box-sizing:border-box;padding:14px;max-width:1040px;margin:0 auto;width:100%}
 .top{display:flex;align-items:center;gap:10px;padding:6px 0 14px;flex-wrap:wrap}
 .brand{font-weight:800;font-size:20px;letter-spacing:-.2px}
 .pill{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--ink);font-size:13px;font-weight:600}
@@ -76,6 +77,7 @@ label.f{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:1
 .tfill{height:100%;width:100%;background:var(--brand);border-radius:99px;transition:width .25s linear}
 .tfill.low,.tnum.low{background:var(--bad);color:#fff}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid.full{flex:1;min-height:0;grid-auto-rows:1fr}
 @media(max-width:480px){.grid{grid-template-columns:1fr}}
 .opt{display:flex;align-items:center;gap:12px;min-height:66px;padding:12px 16px;border:0;border-radius:12px;color:#fff;font:700 18px/1.25 inherit;text-align:left;cursor:pointer;width:100%;overflow-wrap:anywhere}
 div.opt{cursor:default}
@@ -86,7 +88,7 @@ div.opt{cursor:default}
 .opt.dim{opacity:.35}
 .opt.good{box-shadow:0 0 0 4px var(--ok)}
 .opt.mine::after{content:"YOU";font-size:11px;background:#fff;color:#222;border-radius:6px;padding:1px 6px}
-.opt.full{min-height:28vh;align-items:center;justify-content:center}
+.opt.full{min-height:0;height:100%;align-items:center;justify-content:center}
 .opt.full .shape{font-size:48px;width:auto}
 .c0{background:var(--c0)}.c1{background:var(--c1)}.c2{background:var(--c2)}.c3{background:var(--c3)}.c4{background:var(--c4)}.c5{background:var(--c5)}
 .center{text-align:center}
@@ -794,6 +796,8 @@ async function speedUp(mode){
 async function revealNow(){
   if(!game||game.phase!=="question") return;
   stopBgm();
+  var qkey=game.session+":"+game.qi;
+  if(gongKey!==qkey){ gongKey=qkey; playGong(); }
   var qi=game.qi, key=playKeys()[qi], q=playQuestions()[qi];
   var rows=computeRows(qi), d=distFor(qi);
   await db.doc("game/board").set({session:game.session,qi:qi,rows:rows});
@@ -1055,10 +1059,11 @@ function playQuestion(){
     function send(){ var s=inp.value.trim(); if(!s) return; submitAnswer({s:s}); }
     kids.push(h("div",{class:"card"},inp,h("div",{style:"margin-top:10px"},h("button",{class:"btn primary big",onclick:send},"Submit"))));
   } else {
-    kids.push(h("div",{class:"grid"},q.options.map(function(o,i){
+    var grid=h("div",{class:"grid full"},q.options.map(function(o,i){
       return h("button",{class:"opt full c"+colorIdx(q,i),onclick:function(){submitAnswer({c:[i]})}},
         h("span",{class:"shape"},SHAPES[shapeIdx(q,i)]));
-    })));
+    }));
+    return h("div",{class:"playwrap"},kids,grid);
   }
   return h("div",{class:"wrap"},kids);
 }
