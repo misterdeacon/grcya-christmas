@@ -282,6 +282,14 @@ function playGong(){
     gongEl.play().catch(function(e){ console.error(e); });
   }catch(e){ console.error(e); }
 }
+var bgm1=null, bgm2=null, bgmKey="";
+function bgmFor(qi){
+  if(qi%2===0){ if(!bgm1){ bgm1=new Audio("bgm1.mp3"); bgm1.loop=true; bgm1.volume=.35; } return bgm1; }
+  if(!bgm2){ bgm2=new Audio("bgm2.mp3"); bgm2.loop=true; bgm2.volume=.35; } return bgm2;
+}
+function stopBgm(){
+  try{ if(bgm1){ bgm1.pause(); bgm1.currentTime=0; } if(bgm2){ bgm2.pause(); bgm2.currentTime=0; } }catch(e){ console.error(e); }
+}
 function imgSrc(id){
   if(!id) return "";
   if(/^data:image\//.test(id)) return id;
@@ -779,6 +787,7 @@ async function speedUp(mode){
 }
 async function revealNow(){
   if(!game||game.phase!=="question") return;
+  stopBgm();
   var qi=game.qi, key=playKeys()[qi], q=playQuestions()[qi];
   var rows=computeRows(qi), d=distFor(qi);
   await db.doc("game/board").set({session:game.session,qi:qi,rows:rows});
@@ -1111,7 +1120,8 @@ function tick(){
   if(me.editor){
     var el=now-game.startedAt; rem=limit-(game.cut||0)-el;
     setTimerUI(rem,limit);
-    if(rem<=0 && gongKey!==qkey){ gongKey=qkey; playGong(); }
+    if(bgmKey!==qkey){ bgmKey=qkey; stopBgm(); bgmFor(game.qi).currentTime=0; bgmFor(game.qi).play().catch(function(e){ console.error(e); }); }
+    if(rem<=0 && gongKey!==qkey){ gongKey=qkey; stopBgm(); playGong(); }
     var act_=activePlayers(), ids={}; act_.forEach(function(p){ids[p.id]=1});
     var n=0; answersAll.forEach(function(d){ if(ids[d.id]&&d.data.session===game.session&&d.data.a&&d.data.a[game.qi]) n++; });
     var c=document.getElementById("ansCount"); if(c) c.textContent=n+" / "+act_.length+" answered";
