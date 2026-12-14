@@ -1,0 +1,22 @@
+labourday.html
+  s_f8ae1b66ad360b::t_562977544d095c 566
+  s_f8ae1b66ad360b::t_7bf9ace58d57ee 5
+  s_f8ae1b66ad360b::t_fe700c53c90d8c 510,512,514-535
+  s_f8ae1b66ad360b::t_d9e901add0760f 1-4,6-509,511,513,536-565,567-1141
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4705269e51b15102dfaef791208fe5bcaa6769e2",
+  "prompts": {},
+  "sessions": {
+    "s_f8ae1b66ad360b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c11ad15f-767c-47e3-bdf5-59fabb277e93",
+        "model": "unknown"
+      },
+      "human_author": "tiekken.ooi <tiekken.ooi@shopee.com>"
+    }
+  }
+}
