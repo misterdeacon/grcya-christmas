@@ -383,10 +383,12 @@ function sig(){
 }
 function render(){
   var s=sig(); if(s===lastSig) return; lastSig=s;
+  var prevList=document.querySelector(".list"), prevScroll=prevList?prevList.scrollTop:0;
   var node;
   try{ node=build(); }
   catch(e){ console.error(e); node=h("div",{class:"wrap"},h("div",{class:"card"},"Something went wrong drawing this screen. Please reload the page.")); }
   $app.replaceChildren(node);
+  var newList=document.querySelector(".list"); if(newList) newList.scrollTop=prevScroll;
   tick();
   animateCounts();
 }
