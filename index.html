@@ -574,7 +574,7 @@ function viewEdit(){
   var list=h("div",{class:"list"});
   draft.forEach(function(x,i){
     var vis=h("button",{class:"btn sm",title:x.active===false?"Hidden — click to include in next game":"Visible — click to hide from next game",onclick:function(e){e.stopPropagation(); x.active = x.active===false; markDirty(); redraw();}}, x.active===false?"🚫":"👁");
-    list.append(h("div",{class:"li"+(i===sel?" on":"")+(x.active===false?" off":""),role:"button",tabindex:"0",onclick:function(){sel=i;redraw()}},
+    list.append(h("div",{class:"li"+(i===sel?" on":"")+(x.active===false?" off":""),role:"button",tabindex:"0",onclick:function(){sel=i;redraw()},onkeydown:function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); sel=i; redraw(); } }},
       h("span",{class:"n"},i+1),
       h("span",{class:"rt",id:"rt"+i},x.text.trim()||"Untitled question"),
       h("span",{class:"meta"},TYPE_ICON[x.type]+(x.image?" 🖼":"")+" "+x.time+"s"),
