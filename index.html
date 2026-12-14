@@ -274,21 +274,12 @@ function add(el, kid){
 function uid(){ return Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
 function toast(m){ var t=h("div",{class:"toast",role:"status"},m); document.body.append(t); setTimeout(function(){t.remove()},3300); }
 function fmt(n){ return Number(n||0).toLocaleString("en-US"); }
-var gongCtx=null, gongKey="";
+var gongEl=null, gongKey="";
 function playGong(){
   try{
-    if(!gongCtx) gongCtx=new (window.AudioContext||window.webkitAudioContext)();
-    if(gongCtx.state==="suspended") gongCtx.resume();
-    var ctx=gongCtx, t0=ctx.currentTime;
-    var master=ctx.createGain(); master.gain.setValueAtTime(.001,t0); master.gain.exponentialRampToValueAtTime(.5,t0+.02); master.gain.exponentialRampToValueAtTime(.001,t0+1.8);
-    master.connect(ctx.destination);
-    [196,233,311,466,699].forEach(function(freq,i){
-      var o=ctx.createOscillator(), g=ctx.createGain();
-      o.type="sine"; o.frequency.setValueAtTime(freq,t0);
-      g.gain.setValueAtTime(1/(i+1),t0);
-      o.connect(g); g.connect(master);
-      o.start(t0); o.stop(t0+1.8);
-    });
+    if(!gongEl) gongEl=new Audio("gong.wav");
+    gongEl.currentTime=0;
+    gongEl.play().catch(function(e){ console.error(e); });
   }catch(e){ console.error(e); }
 }
 function imgSrc(id){
