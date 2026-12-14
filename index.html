@@ -804,10 +804,8 @@ function viewLobby(){
   var n=activePlayers().length;
   return h("div",{class:"wrap"},topbar(),
     h("div",{class:"card hero"},
-      h("h1",null,(game&&game.title)||"Quiz"),
       h("p",{class:"muted"},"Waiting for players. They open this page and enter a nickname. You can also start with no players to do a dry run."),
-      h("div",{class:"count"},n+" / "+MAXP),
-      h("div",{class:"muted"},"players joined"),
+      h("div",{class:"count"},n+" players joined"),
       h("div",{class:"chips"},players.slice(0,MAXP).map(function(p){
         return h("span",{class:"chip"},p.name,h("button",{title:"Remove player","aria-label":"Remove "+p.name,onclick:function(){act(function(){return kick(p.id)})}},"✕"));
       })),
