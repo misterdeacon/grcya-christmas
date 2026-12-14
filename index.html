@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Quiz Arena – Labour Day Quiz</title>
+<title>Quiz Arena – Christmas Quiz</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{
@@ -56,6 +56,7 @@ label.f{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:1
 .list{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:420px;overflow:auto}
 .li{display:flex;align-items:center;gap:8px;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 10px;cursor:pointer;font:inherit}
 .li.on{border-color:var(--brand);background:var(--soft)}
+.li.off{opacity:.45}
 .li .n{font-weight:800;min-width:22px;color:var(--muted)}
 .li .rt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .li .meta{font-size:12px;color:var(--muted);white-space:nowrap}
@@ -313,7 +314,7 @@ function computeRows(qi){
     var d=byId[p.id], total=0,last=0,ok=false,answered=false;
     for(var i=0;i<=qi;i++){
       var ans=(d&&d.session===game.session&&d.a)?d.a[i]:null;
-      var r=scoreFor(quiz()[i],keyOf(i),ans); total+=r.pts;
+      var r=scoreFor(playQuestions()[i],playKeys()[i],ans); total+=r.pts;
       if(i===qi){last=r.pts; ok=r.ok; answered=!!ans;}
     }
     return {id:p.id,name:p.name,total:total,last:last,ok:ok,answered:answered};
@@ -322,9 +323,15 @@ function computeRows(qi){
   return rows;
 }
 function quiz(){ return (quizDoc&&quizDoc.questions)||[]; }
-function keyOf(i){ return ((keysDoc&&keysDoc.list)||[])[i]; }
+function playQuestions(){ return quiz().filter(function(q){return q.active!==false;}); }
+function playKeys(){
+  var L=(keysDoc&&keysDoc.list)||[];
+  var out=[];
+  quiz().forEach(function(q,i){ if(q.active!==false) out.push(L[i]); });
+  return out;
+}
 function distFor(qi){
-  var q=quiz()[qi], key=keyOf(qi), byId={};
+  var q=playQuestions()[qi], key=playKeys()[qi], byId={};
   answersAll.forEach(function(d){byId[d.id]=d.data});
   var dist=Array(q.type==="text"?2:q.options.length).fill(0), none=0;
   activePlayers().forEach(function(p){
@@ -450,7 +457,7 @@ function buildHost(){
 }
 
 /* ----- builder ----- */
-function newQ(type){ return {type:type||"mcq", text:"", image:"", chapter:"", ref:"", options:["","","",""], correct:[0], accepted:"", time:20, points:"standard"}; }
+function newQ(type){ return {type:type||"mcq", text:"", image:"", chapter:"", ref:"", options:["","","",""], correct:[0], accepted:"", time:20, points:"standard", active:true}; }
 function parseAccepted(s){ return String(s||"").split(/\n/).map(function(x){return x.trim()}).filter(Boolean); }
 function markDirty(){ dirty=true; var b=document.getElementById("saveBtn"); if(b) b.classList.add("dirty"); }
 function loadDraft(){
@@ -462,7 +469,7 @@ function loadDraft(){
     var opts=(q.options||[]).slice();
     if(q.type==="tf"||q.type==="text") opts=["","","",""];
     while(opts.length<4) opts.push("");
-    return {type:q.type,text:q.text||"",image:q.image||"",chapter:q.chapter||"",ref:k.ref||"",options:opts,correct:(k.correct||[]).slice(),accepted:(k.accepted||[]).join("\n"),time:q.time||20,points:q.points||"standard"};
+    return {type:q.type,text:q.text||"",image:q.image||"",chapter:q.chapter||"",ref:k.ref||"",options:opts,correct:(k.correct||[]).slice(),accepted:(k.accepted||[]).join("\n"),time:q.time||20,points:q.points||"standard",active:q.active!==false};
   });
   if(sel>=draft.length) sel=Math.max(0,draft.length-1);
 }
@@ -484,7 +491,7 @@ function validate(){
   return e;
 }
 function compile(q){
-  var base={text:q.text.trim(),image:q.image||"",chapter:(q.chapter||"").trim(),time:q.time,points:q.points};
+  var base={text:q.text.trim(),image:q.image||"",chapter:(q.chapter||"").trim(),time:q.time,points:q.points,active:q.active!==false};
   if(q.type==="tf") return {pub:Object.assign({type:"tf",options:["True","False"]},base),key:{correct:[q.correct[0]],accepted:[]}};
   if(q.type==="text") return {pub:Object.assign({type:"text",options:[]},base),key:{correct:[],accepted:parseAccepted(q.accepted)}};
   var map={},opts=[];
@@ -507,8 +514,35 @@ async function save(){
   toast("Quiz saved");
   return true;
 }
-var XMAS_TITLE="GRCYA Labour day";
+var XMAS_TITLE="圣诞故事：基督降生";
 function xmasQuiz(){
+  var C1="第一章：天使报喜（路加福音 1:26–38）", C2="第二章：两位母亲的相遇（路加福音 1:39–56）",
+      C3="第三章：约瑟的梦（马太福音 1:18–25；以赛亚书 7:14）", C4="第四章：伯利恒的夜晚（路加福音 2:1–7）";
+  function q(ch,text,opts,ci,ref,time){ var o=newQ("mcq"); o.chapter=ch; o.text=text; o.options=opts; o.correct=[ci]; o.ref=ref; o.time=time||20; return o; }
+  return [
+    q(C1,"天使加百列奉神差遣，来到哪一座城寻找马利亚？",["耶路撒冷","拿撒勒","伯利恒","加利利"],1,"路加福音 1:26"),
+    q(C1,"天使告诉马利亚，她将要生的孩子要叫什么名字？",["以马内利","约翰","耶稣","以撒"],2,"路加福音 1:31"),
+    q(C1,"马利亚听见天使的宣告后，最后如何回应？",["要求天使再给她一些时间考虑","立刻告诉约瑟","逃离拿撒勒","说：「我是主的使女，情愿照你的话成就在我身上。」"],3,"路加福音 1:38",30),
+    q(C2,"马利亚去探望伊利莎白时，伊利莎白的孩子有什么反应？",["开始哭泣","在腹中跳动","完全没有反应","让伊利莎白感到疼痛"],1,"路加福音 1:41、44"),
+    q(C2,"伊利莎白看见马利亚时，称马利亚为什么？",["万民的母亲","我主的母","以色列的王后","神所拣选的先知"],1,"路加福音 1:43"),
+    q(C3,"当约瑟发现马利亚怀孕时，他原本打算怎么做？",["立即公开指责马利亚","与马利亚结婚后离开拿撒勒","暗暗地把她休了","立刻带她去见祭司"],2,"马太福音 1:19"),
+    q(C3,"天使在梦中告诉约瑟，马利亚怀孕是因着什么？",["约瑟的家族蒙受祝福","圣灵","以利莎白的祷告","先知的预言"],1,"马太福音 1:20"),
+    q(C3,"「以马内利」这个名字是什么意思？",["神拯救我们","平安的君王","神与我们同在","万王之王"],2,"马太福音 1:22–23；以赛亚书 7:14"),
+    q(C4,"是哪一位罗马皇帝下令，叫天下人民都报名上册？",["希律","该撒亚古士督（凯撒奥古斯都）","尼禄","提庇留"],1,"路加福音 2:1"),
+    q(C4,"为什么约瑟和马利亚需要前往伯利恒？",["因为他们要在那里寻找新的住处","因为马利亚的亲戚住在那里","因为约瑟是大卫家族的人，需要回到大卫的城报名上册","因为天使吩咐他们去伯利恒"],2,"路加福音 2:3–5",30)
+  ];
+}
+function sampleQuiz(){
+  function q(type,text,options,correct,accepted,time,points){var o=newQ(type);o.text=text;if(options)o.options=options;o.correct=correct;o.accepted=accepted||"";o.time=time;o.points=points||"standard";return o;}
+  return [
+    q("mcq","Which city is the capital of Australia?",["Sydney","Melbourne","Canberra","Perth"],[2],"",15),
+    q("tf","The Great Wall of China is visible from the Moon with the naked eye.",null,[1],"",10),
+    q("multi","Which of these numbers are prime?",["2","9","11","15"],[0,2],"",20),
+    q("text","What is the chemical symbol for gold?",null,[],"Au",20),
+    q("mcq","Final question (double points): how many continents are there?",["5","6","7","8"],[2],"",15,"double")
+  ];
+}
+function testQuiz(){
   function q(type,text,opts,correct,time){ var o=newQ(type); o.text=text; o.options=opts; o.correct=correct; o.time=time||20; return o; }
   return [
     q("mcq","请问 12 分钟总共等于几秒？",["600","840","720","960"],[2],60),
@@ -535,24 +569,16 @@ function xmasQuiz(){
     q("mcq","2026是马来西亚旅游年的官方吉祥物是？",["Phei Yong & Siti Nurhaliza","Wira & Manja","Cuping & Jucy","Nick & Judy"],[1],45)
   ];
 }
-function sampleQuiz(){
-  function q(type,text,options,correct,accepted,time,points){var o=newQ(type);o.text=text;if(options)o.options=options;o.correct=correct;o.accepted=accepted||"";o.time=time;o.points=points||"standard";return o;}
-  return [
-    q("mcq","Which city is the capital of Australia?",["Sydney","Melbourne","Canberra","Perth"],[2],"",15),
-    q("tf","The Great Wall of China is visible from the Moon with the naked eye.",null,[1],"",10),
-    q("multi","Which of these numbers are prime?",["2","9","11","15"],[0,2],"",20),
-    q("text","What is the chemical symbol for gold?",null,[],"Au",20),
-    q("mcq","Final question (double points): how many continents are there?",["5","6","7","8"],[2],"",15,"double")
-  ];
-}
 function viewEdit(){
   var q=draft[sel];
   var list=h("div",{class:"list"});
   draft.forEach(function(x,i){
-    list.append(h("button",{class:"li"+(i===sel?" on":""),onclick:function(){sel=i;redraw()}},
+    var vis=h("button",{class:"btn sm",title:x.active===false?"Hidden — click to include in next game":"Visible — click to hide from next game",onclick:function(e){e.stopPropagation(); x.active = x.active===false; markDirty(); redraw();}}, x.active===false?"🚫":"👁");
+    list.append(h("div",{class:"li"+(i===sel?" on":"")+(x.active===false?" off":""),role:"button",tabindex:"0",onclick:function(){sel=i;redraw()},onkeydown:function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); sel=i; redraw(); } }},
       h("span",{class:"n"},i+1),
       h("span",{class:"rt",id:"rt"+i},x.text.trim()||"Untitled question"),
-      h("span",{class:"meta"},TYPE_ICON[x.type]+(x.image?" 🖼":"")+" "+x.time+"s")));
+      h("span",{class:"meta"},TYPE_ICON[x.type]+(x.image?" 🖼":"")+" "+x.time+"s"),
+      vis));
   });
   function addQ(type){ draft.push(newQ(type)); sel=draft.length-1; markDirty(); redraw(); }
   var left=h("div",{class:"card"},
@@ -563,7 +589,14 @@ function viewEdit(){
       h("button",{class:"btn sm",onclick:function(){addQ("tf")}},"+ True / False"),
       h("button",{class:"btn sm",onclick:function(){addQ("text")}},"+ Type answer")),
     draft.length?list:h("div",{class:"muted",style:"margin-top:12px"},"No questions yet. Add one above, or start from a sample."),
-    !draft.length?h("div",{style:"margin-top:10px"},h("button",{class:"btn sm",onclick:function(){draft=xmasQuiz();sel=0;dTitle=XMAS_TITLE;markDirty();redraw();}},"Load Labour Day quiz (22 Qs)"),h("button",{class:"btn sm",style:"margin-left:6px",onclick:function(){draft=sampleQuiz();sel=0;if(!dTitle)dTitle="General knowledge";markDirty();redraw();}},"Load a sample quiz")):null);
+    !draft.length?h("div",{style:"margin-top:10px"},h("button",{class:"btn sm",onclick:function(){draft=xmasQuiz();sel=0;dTitle=XMAS_TITLE;markDirty();redraw();}},"Load Christmas quiz (10 Qs)"),h("button",{class:"btn sm",style:"margin-left:6px",onclick:function(){draft=sampleQuiz();sel=0;if(!dTitle)dTitle="General knowledge";markDirty();redraw();}},"Load a sample quiz")):null,
+    h("div",{style:"margin-top:10px"},h("button",{class:"btn sm",onclick:function(){
+      draft=draft.concat(testQuiz());
+      sel=draft.length-1;
+      if(!dTitle) dTitle="GRCYA Labour day";
+      markDirty();
+      redraw();
+    }},"Load test quiz (22 Qs)")));
 
   var right=q?editorPanel(q):h("div",{class:"card center muted"},"Select or add a question to edit it.");
 
@@ -704,17 +737,17 @@ async function act(fn){
 function clean(o){ var r={}; Object.keys(o).forEach(function(k){ r[k]=o[k]===undefined?null:o[k]; }); return r; }
 async function push(patch){ await db.doc("game/state").set(clean(Object.assign({},game||{},patch))); }
 async function startLobby(){
-  if(dirty||!quiz().length){ var ok=await save(); if(!ok) return; }
-  if(!quiz().length){ toast("Add at least one question first."); return; }
+  if(dirty||!playQuestions().length){ var ok=await save(); if(!ok) return; }
+  if(!playQuestions().length){ toast("Add at least one visible question first."); return; }
   var session=uid();
   await db.doc("game/board").set({session:session,qi:-1,rows:[]});
-  await push({phase:"lobby",session:session,qi:-1,total:quiz().length,title:quizDoc.title,startedAt:0,limit:0,cut:0,q:null,reveal:null});
+  await push({phase:"lobby",session:session,qi:-1,total:playQuestions().length,title:quizDoc.title,startedAt:0,limit:0,cut:0,q:null,reveal:null});
 }
 function pubQ(q){ return {type:q.type,text:q.text,image:imgSrc(q.image),chapter:q.chapter||"",options:q.options,time:q.time,points:q.points}; }
 async function nextQ(){
   var i=(game.qi||0)+1; if(game.phase==="lobby") i=0;
-  if(i>=quiz().length) return toPodium();
-  var q=quiz()[i];
+  if(i>=playQuestions().length) return toPodium();
+  var q=playQuestions()[i];
   await push({phase:"question",qi:i,startedAt:Date.now(),limit:q.time,cut:0,q:pubQ(q),reveal:null});
 }
 async function speedUp(mode){
@@ -727,7 +760,7 @@ async function speedUp(mode){
 }
 async function revealNow(){
   if(!game||game.phase!=="question") return;
-  var qi=game.qi, key=keyOf(qi), q=quiz()[qi];
+  var qi=game.qi, key=playKeys()[qi], q=playQuestions()[qi];
   var rows=computeRows(qi), d=distFor(qi);
   await db.doc("game/board").set({session:game.session,qi:qi,rows:rows});
   await push({phase:"reveal",reveal:{correct:key.correct||[],accepted:key.accepted||[],ref:key.ref||"",dist:d.dist,none:d.none,stamp:Date.now()}});
@@ -810,7 +843,7 @@ function miniBoard(rows,meId,n){
   }));
 }
 function hostReveal(){
-  var q=quiz()[game.qi]||game.q||{type:"mcq",options:[],text:""}, rv=game.reveal||{dist:[],none:0,correct:[]};
+  var q=playQuestions()[game.qi]||game.q||{type:"mcq",options:[],text:""}, rv=game.reveal||{dist:[],none:0,correct:[]};
   var last=game.qi+1>=game.total;
   var rows=(board&&board.session===game.session)?board.rows:[];
   return h("div",{class:"wrap"},topbar(),
@@ -833,10 +866,10 @@ function answerLabel(q,ans){
 function resultFor(i,id){
   var d=answersAll.find(function(x){return x.id===id});
   var ans=(d&&d.data.session===game.session&&d.data.a)?d.data.a[i]:null;
-  var q=quiz()[i], r=scoreFor(q,keyOf(i),ans);
+  var q=playQuestions()[i], r=scoreFor(q,playKeys()[i],ans);
   return {ans:ans,label:answerLabel(q,ans),ok:r.ok,pts:r.pts,t:(ans&&typeof ans.t==="number")?Math.round(ans.t/100)/10:null};
 }
-function lastQi(){ return game.phase==="podium"?quiz().length-1:game.qi; }
+function lastQi(){ return game.phase==="podium"?playQuestions().length-1:game.qi; }
 function csvCell(v){
   v=String(v==null?"":v);
   if(/^[=+\-@\t\r]/.test(v)) v="'"+v;
@@ -847,7 +880,7 @@ async function downloadCsv(){
   var lines=[["Player","Rank","Total points","Question #","Question","Type","Answer given","Correct answer","Result","Time (s)","Points"]];
   rows.forEach(function(r,ri){
     for(var i=0;i<n;i++){
-      var q=quiz()[i], key=keyOf(i), res=resultFor(i,r.id);
+      var q=playQuestions()[i], key=playKeys()[i], res=resultFor(i,r.id);
       var correct=q.type==="text"?(key.accepted||[]).join(" | "):(key.correct||[]).map(function(j){return q.options[j]}).join("; ");
       lines.push([r.name,ri+1,r.total,i+1,q.text,TYPE_LABEL[q.type],res.label,correct,res.ans?(res.ok?"Correct":"Incorrect"):"No answer",res.t==null?"":res.t,res.pts]);
     }
@@ -860,7 +893,7 @@ async function downloadCsv(){
 }
 function csvBtn(){ return h("button",{class:"btn sm",onclick:downloadCsv},"Download CSV"); }
 function answersTable(qi){
-  var q=quiz()[qi]; if(!q) return null;
+  var q=playQuestions()[qi]; if(!q) return null;
   var ps=activePlayers().slice().sort(function(a,b){return a.name.localeCompare(b.name)});
   var body=ps.map(function(p){
     var r=resultFor(qi,p.id);
