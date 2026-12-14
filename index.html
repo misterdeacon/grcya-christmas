@@ -86,6 +86,8 @@ div.opt{cursor:default}
 .opt.dim{opacity:.35}
 .opt.good{box-shadow:0 0 0 4px var(--ok)}
 .opt.mine::after{content:"YOU";font-size:11px;background:#fff;color:#222;border-radius:6px;padding:1px 6px}
+.opt.full{min-height:28vh;align-items:center;justify-content:center}
+.opt.full .shape{font-size:48px;width:auto}
 .c0{background:var(--c0)}.c1{background:var(--c1)}.c2{background:var(--c2)}.c3{background:var(--c3)}.c4{background:var(--c4)}.c5{background:var(--c5)}
 .center{text-align:center}
 .hero{text-align:center;padding:26px 16px}
@@ -247,7 +249,7 @@ var game=null, board=null, players=[], answersAll=[], myAns=null;
 var quizDoc=null, keysDoc=null;
 var draft=[], dTitle="", sel=0, dirty=false, draftInit=false;
 var loaded={game:false, players:false};
-var ui={v:0, err:[], slow:false, fatal:"", login:false, loginErr:"", multi:{key:"", set:[]}};
+var ui={v:0, err:[], slow:false, fatal:"", login:false, loginErr:""};
 var qSeen={key:"", at:0, expired:false};
 var busy=false, autoBusy=false, lastSig="";
 
@@ -282,7 +284,7 @@ function playGong(){
     gongEl.play().catch(function(e){ console.error(e); });
   }catch(e){ console.error(e); }
 }
-var bgm1=null, bgm2=null, bgmKey="";
+var bgm1=null, bgm2=null, bgmKey="", lobbyBgmSession="";
 function bgmFor(qi){
   if(qi%2===0){ if(!bgm1){ bgm1=new Audio("bgm1.mp3"); bgm1.loop=true; bgm1.volume=.35; } return bgm1; }
   if(!bgm2){ bgm2=new Audio("bgm2.mp3"); bgm2.loop=true; bgm2.volume=.35; } return bgm2;
@@ -313,6 +315,8 @@ function scoreFor(q,key,ans){
   if(q.type==="text"){
     var s=norm(ans.s);
     ok = !!s && (key.accepted||[]).some(function(a){return norm(a)===s});
+  } else if(q.type==="multi"){
+    ok = (ans.c||[]).length===1 && (key.correct||[]).indexOf(ans.c[0])>=0;
   } else {
     var a=(ans.c||[]).slice().sort().join(","), k=(key.correct||[]).slice().sort().join(",");
     ok = a!=="" && a===k;
@@ -832,7 +836,6 @@ function hostQuestion(){
     q.chapter?h("div",{class:"chap"},q.chapter):null,
     imgEl(q.image),
     h("div",{class:"qtext"},q.text),
-    q.type==="multi"?h("p",{class:"muted center"},"Select all that apply"):null,
     body,
     h("div",{class:"row",style:"justify-content:center;margin-top:16px"},
       h("button",{class:"btn",title:"Remove 5 seconds from the countdown for everyone",onclick:function(){act(function(){return speedUp("minus5")})}},"⏩ −5s"),
@@ -1051,23 +1054,10 @@ function playQuestion(){
     var inp=h("input",{type:"text",maxlength:"80",placeholder:"Type your answer",autocomplete:"off",onkeydown:function(e){if(e.key==="Enter")send()}});
     function send(){ var s=inp.value.trim(); if(!s) return; submitAnswer({s:s}); }
     kids.push(h("div",{class:"card"},inp,h("div",{style:"margin-top:10px"},h("button",{class:"btn primary big",onclick:send},"Submit"))));
-  } else if(q.type==="multi"){
-    var key=game.session+":"+game.qi; if(ui.multi.key!==key) ui.multi={key:key,set:[]};
-    var btns=[];
-    var submit=h("button",{class:"btn primary big",disabled:true,onclick:function(){submitAnswer({c:ui.multi.set.slice().sort()})}},"Lock in answer");
-    kids.push(h("p",{class:"muted center"},"Select all that apply, then lock in."));
-    var grid=h("div",{class:"grid"},q.options.map(function(o,i){
-      var b=h("button",{class:"opt c"+colorIdx(q,i),onclick:function(){
-        var s=ui.multi.set, k=s.indexOf(i); if(k>=0) s.splice(k,1); else s.push(i);
-        b.classList.toggle("sel",k<0); submit.disabled=!s.length;
-      }},h("span",{class:"shape"},SHAPES[i]),h("span",{class:"ot"},o));
-      return b;
-    }));
-    kids.push(grid,h("div",{class:"center",style:"margin-top:14px"},submit));
   } else {
     kids.push(h("div",{class:"grid"},q.options.map(function(o,i){
-      return h("button",{class:"opt c"+colorIdx(q,i),onclick:function(){submitAnswer({c:[i]})}},
-        h("span",{class:"shape"},SHAPES[shapeIdx(q,i)]),h("span",{class:"ot"},o));
+      return h("button",{class:"opt full c"+colorIdx(q,i),onclick:function(){submitAnswer({c:[i]})}},
+        h("span",{class:"shape"},SHAPES[shapeIdx(q,i)]));
     })));
   }
   return h("div",{class:"wrap"},kids);
@@ -1141,6 +1131,16 @@ function onGame(){
   var key=(game&&game.phase==="question")?game.session+":"+game.qi:"";
   if(key && key!==qSeen.key) qSeen={key:key,at:Date.now(),expired:false};
   if(!key) qSeen.key="";
+  if(me.editor){
+    if(game&&game.phase==="lobby"){
+      if(lobbyBgmSession!==game.session){
+        lobbyBgmSession=game.session; stopBgm();
+        var el=bgmFor(0); el.currentTime=0; el.play().catch(function(e){ console.error(e); });
+      }
+    } else if(lobbyBgmSession){
+      lobbyBgmSession=""; stopBgm();
+    }
+  }
   render();
 }
 function sub(ref,fn){
